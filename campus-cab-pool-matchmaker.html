@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Cab-Pool Matchmaker</title>
+    <style>
+        :root {
+            --charcoal: #171717;
+            --ink: #080808;
+            --paper: #fffdf2;
+            --yellow: #f7ff00;
+            --mint: #69ffb4;
+            --orange: #ff7a1a;
+            --pink: #ff6ec7;
+            --blue: #63c7ff;
+            --border: 3px solid var(--ink);
+            --shadow: 7px 7px 0 var(--ink);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial Black, Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            background:
+                linear-gradient(90deg, rgba(8, 8, 8, .08) 1px, transparent 1px),
+                linear-gradient(rgba(8, 8, 8, .08) 1px, transparent 1px),
+                var(--paper);
+            background-size: 26px 26px;
+            color: var(--ink);
+        }
+
+        .app-shell {
+            width: min(1180px, calc(100% - 28px));
+            margin: 0 auto;
+            padding: 24px 0 48px;
+        }
+
+        header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+            padding: 22px;
+            border: var(--border);
+            background: var(--yellow);
+            box-shadow: var(--shadow);
+            transform: rotate(-.4deg);
+        }
+
+        .eyebrow,
+        .tiny-label {
+            margin: 0 0 8px;
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            font-size: clamp(2.4rem, 8vw, 5.7rem);
+            line-height: .88;
+            letter-spacing: -0.08em;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 4vw, 3rem);
+            line-height: .95;
+            letter-spacing: -0.05em;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            max-width: 720px;
+            margin-bottom: 0;
+            font-family: Arial, sans-serif;
+            font-weight: 800;
+            line-height: 1.45;
+        }
+
+        .release-card {
+            border: var(--border);
+            background: var(--charcoal);
+            color: var(--paper);
+            padding: 16px;
+            box-shadow: 5px 5px 0 var(--orange);
+            min-width: 190px;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            margin-top: 34px;
+        }
+
+        .panel {
+            border: var(--border);
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        .auth-panel {
+            background: var(--mint);
+            position: sticky;
+            top: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        input,
+        select {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 13px 14px;
+            border: var(--border);
+            border-radius: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 900 1rem Arial, sans-serif;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            background: var(--yellow);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .button,
+        button {
+            border: var(--border);
+            background: var(--orange);
+            color: var(--ink);
+            padding: 13px 18px;
+            box-shadow: 5px 5px 0 var(--ink);
+            cursor: pointer;
+            font: 950 1rem Arial, sans-serif;
+            text-transform: uppercase;
+            transition: transform .12s ease, box-shadow .12s ease;
+        }
+
+        .button:hover,
+        button:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        .button.secondary {
+            background: var(--blue);
+        }
+
+        .button.ghost {
+            background: white;
+        }
+
+        .otp-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: var(--border);
+            background: white;
+            padding: 9px 11px;
+            margin: 4px 6px 8px 0;
+            font: 900 .8rem Arial, sans-serif;
+            text-transform: uppercase;
+        }
+
+        .verified {
+            background: var(--yellow);
+        }
+
+        .dashboard {
+            display: grid;
+            gap: 24px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .destination-card,
+        .wave-card {
+            border: var(--border);
+            background: var(--paper);
+            padding: 18px;
+            cursor: pointer;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 5px 5px 0 var(--ink);
+        }
+
+        .destination-card:nth-child(2n) {
+            background: var(--pink);
+        }
+
+        .destination-card:nth-child(3n) {
+            background: var(--blue);
+        }
+
+        .destination-card.selected,
+        .wave-card.selected {
+            background: var(--yellow);
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .wave-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .wave-card {
+            min-height: auto;
+            background: var(--mint);
+        }
+
+        .room-stage {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .progress-blocks {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .progress-block {
+            aspect-ratio: 1;
+            border: var(--border);
+            background: white;
+            display: grid;
+            place-items: center;
+            font-size: 2.2rem;
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .progress-block.filled {
+            background: var(--orange);
+        }
+
+        .room-meta {
+            background: var(--charcoal);
+            color: var(--paper);
+        }
+
+        .room-meta strong {
+            color: var(--yellow);
+        }
+
+        .chat-panel {
+            background: var(--charcoal);
+            color: var(--paper);
+        }
+
+        .chat-header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .countdown {
+            border: var(--border);
+            border-color: var(--paper);
+            background: var(--yellow);
+            color: var(--ink);
+            padding: 12px;
+            min-width: 190px;
+            text-align: center;
+            box-shadow: 5px 5px 0 var(--paper);
+        }
+
+        .time {
+            display: block;
+            font-size: 1.8rem;
+            letter-spacing: -0.05em;
+        }
+
+        .chip-row,
+        .quick-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .member-chip,
+        .quick-chip,
+        .vibe-chip {
+            border: var(--border);
+            background: var(--mint);
+            color: var(--ink);
+            padding: 9px 11px;
+            font: 900 .85rem Arial, sans-serif;
+            text-transform: uppercase;
+        }
+
+        .quick-chip {
+            background: var(--blue);
+            cursor: pointer;
+        }
+
+        .vibe-chip {
+            background: white;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .vibe-chip.active {
+            background: var(--pink);
+        }
+
+        .messages {
+            min-height: 230px;
+            max-height: 310px;
+            overflow-y: auto;
+            border: 3px solid var(--paper);
+            background: var(--paper);
+            color: var(--ink);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: Arial, sans-serif;
+            font-weight: 800;
+        }
+
+        .message {
+            align-self: flex-start;
+            max-width: 82%;
+            border: var(--border);
+            background: white;
+            padding: 10px;
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .message.me {
+            align-self: flex-end;
+            background: var(--yellow);
+        }
+
+        .composer {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .composer input {
+            margin: 0;
+        }
+
+        .toast {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            border: var(--border);
+            background: var(--yellow);
+            padding: 14px 18px;
+            box-shadow: var(--shadow);
+            font: 950 1rem Arial, sans-serif;
+            text-transform: uppercase;
+            transform: translateY(130%);
+            transition: transform .2s ease;
+            z-index: 10;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            header,
+            main,
+            .room-stage,
+            .chat-header {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-panel {
+                position: static;
+            }
+
+            .hero-grid,
+            .wave-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <header>
+            <div>
+                <p class="eyebrow">Standalone MVP • Lecture-wave matching</p>
+                <h1>Campus Cab-Pool Matchmaker</h1>
+                <p class="subtitle">Verified students join fixed timetable waves, get clustered into exact 4-person burn rooms, coordinate fast, then the room self-destructs 2.5 hours after the scheduled wave.</p>
+            </div>
+            <aside class="release-card">
+                <p class="tiny-label">Target Release</p>
+                <h3>Q3 2026</h3>
+                <p class="subtitle">No wallets. No fares. No driver tracking. Just the squad.</p>
+            </aside>
+        </header>
+
+        <main>
+            <section class="panel auth-panel" aria-labelledby="auth-title">
+                <p class="tiny-label">Step 01</p>
+                <h2 id="auth-title">Verify your campus email</h2>
+                <span id="verified-pill" class="status-pill">Email not verified</span>
+                <span class="status-pill">OTP demo: <strong id="otp-preview">------</strong></span>
+
+                <form id="profile-form">
+                    <label for="email">Institutional email</label>
+                    <div class="otp-row">
+                        <input id="email" type="email" placeholder="name@university.edu.in" required>
+                        <button type="button" id="send-otp">Send OTP</button>
+                    </div>
+
+                    <label for="otp">6-digit OTP</label>
+                    <input id="otp" inputmode="numeric" maxlength="6" placeholder="123456" required>
+
+                    <label for="student-name">Name</label>
+                    <input id="student-name" type="text" value="Abhishek Bhati" required>
+
+                    <label for="branch-year">Branch &amp; Year</label>
+                    <select id="branch-year" required>
+                        <option>B.Tech CSE - 3rd Year</option>
+                        <option>B.Tech ECE - 2nd Year</option>
+                        <option>BBA - 1st Year</option>
+                        <option>MCA - 1st Year</option>
+                    </select>
+
+                    <label>Vibe tags</label>
+                    <div class="chip-row" id="vibe-tags">
+                        <span class="vibe-chip active">Quiet Commuter</span>
+                        <span class="vibe-chip">Music Lover</span>
+                        <span class="vibe-chip">Front Seat</span>
+                        <span class="vibe-chip">Fast Booker</span>
+                    </div>
+
+                    <button type="submit">Complete profile</button>
+                </form>
+            </section>
+
+            <section class="dashboard">
+                <section class="panel" aria-labelledby="destinations-title">
+                    <p class="tiny-label">Step 02</p>
+                    <h2 id="destinations-title">Pick a destination hub</h2>
+                    <div class="hero-grid" id="destination-grid"></div>
+                </section>
+
+                <section class="panel hidden" id="wave-panel" aria-labelledby="waves-title">
+                    <p class="tiny-label">Step 03</p>
+                    <h2 id="waves-title">Choose the lecture wave</h2>
+                    <div class="wave-strip" id="wave-grid"></div>
+                </section>
+
+                <section class="room-stage hidden" id="room-stage">
+                    <div class="panel">
+                        <p class="tiny-label">Matching queue</p>
+                        <h2 id="room-title">Room_A waiting</h2>
+                        <p class="subtitle" id="room-copy">Students selecting the same hub and wave are sequentially funneled into this room until it locks at 4/4.</p>
+                        <div class="progress-blocks" id="progress-blocks"></div>
+                    </div>
+                    <aside class="panel room-meta">
+                        <p class="tiny-label">Firestore shape</p>
+                        <p><strong>Status:</strong> <span id="pool-status">waiting</span></p>
+                        <p><strong>Members:</strong> <span id="pool-count">1/4</span></p>
+                        <p><strong>Expire At:</strong> <span id="expire-at">--</span></p>
+                        <button class="button secondary" id="simulate-join" type="button">Simulate next student</button>
+                    </aside>
+                </section>
+
+                <section class="panel chat-panel hidden" id="chat-panel" aria-labelledby="chat-title">
+                    <div class="chat-header">
+                        <div>
+                            <p class="tiny-label">Active burn room</p>
+                            <h2 id="chat-title">Room locked: coordinate now</h2>
+                            <div class="chip-row" id="member-chips"></div>
+                        </div>
+                        <div class="countdown">
+                            <span class="tiny-label">Wave-anchored TTL</span>
+                            <span class="time" id="countdown">02:30:00</span>
+                            <small id="countdown-note">Expires at wave + 2.5h</small>
+                        </div>
+                    </div>
+
+                    <div class="quick-row" id="quick-texts"></div>
+                    <div class="messages" id="messages" aria-live="polite"></div>
+                    <form class="composer" id="chat-form">
+                        <input id="chat-input" type="text" placeholder="Type a coordination note...">
+                        <button type="submit">Send</button>
+                    </form>
+                    <button class="button ghost" id="expire-now" type="button">Demo: expire room</button>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast">Ride Expired</div>
+
+    <script>
+        const destinations = [
+            { name: 'Pari Chowk Metro', detail: 'Primary metro exit lane', icon: '🚇' },
+            { name: 'Jagat Farm Market', detail: 'Food street + local shops', icon: '🛍️' },
+            { name: 'Knowledge Park Gate 1', detail: 'Fastest auto pickup', icon: '🚕' },
+            { name: 'Alpha 1 Bus Stand', detail: 'Budget public transit hub', icon: '🚌' }
+        ];
+
+        const waves = [
+            { label: '1:00 PM Wave', hour: 13, minute: 0 },
+            { label: '3:15 PM Wave', hour: 15, minute: 15 },
+            { label: '4:30 PM Wave', hour: 16, minute: 30 }
+        ];
+
+        const quickTexts = [
+            "I'm at the Main Gate",
+            'Standing by the Nescafe kiosk',
+            'Booking the Uber now',
+            'Cab arrived - White Swift UP16...'
+        ];
+
+        const demoMembers = [
+            { name: 'You', meta: 'CSE 3rd • Quiet' },
+            { name: 'Nisha', meta: 'ECE 2nd • Music' },
+            { name: 'Raghav', meta: 'MCA 1st • Booker' },
+            { name: 'Meera', meta: 'BBA 1st • Front Seat' }
+        ];
+
+        const state = {
+            verified: false,
+            otp: '',
+            destination: null,
+            wave: null,
+            count: 0,
+            roomLetter: 'A',
+            expireAt: null,
+            timer: null
+        };
+
+        const $ = (selector) => document.querySelector(selector);
+        const destinationGrid = $('#destination-grid');
+        const waveGrid = $('#wave-grid');
+        const wavePanel = $('#wave-panel');
+        const roomStage = $('#room-stage');
+        const chatPanel = $('#chat-panel');
+        const toast = $('#toast');
+
+        function buildDestinations() {
+            destinationGrid.innerHTML = destinations.map((destination, index) => `
+                <article class="destination-card" tabindex="0" data-index="${index}">
+                    <span class="card-icon">${destination.icon}</span>
+                    <div>
+                        <h3>${destination.name}</h3>
+                        <p class="subtitle">${destination.detail}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function buildWaves() {
+            waveGrid.innerHTML = waves.map((wave, index) => `
+                <article class="wave-card" tabindex="0" data-index="${index}">
+                    <h3>${wave.label}</h3>
+                    <p class="subtitle">Official timetable badge</p>
+                </article>
+            `).join('');
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function requireProfile() {
+            if (!state.verified) {
+                showToast('Verify campus email first');
+                return false;
+            }
+            return true;
+        }
+
+        function createWaveDate(wave) {
+            const now = new Date();
+            const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), wave.hour, wave.minute, 0);
+            if (date.getTime() < now.getTime() - 30 * 60 * 1000) {
+                date.setDate(date.getDate() + 1);
+            }
+            return date;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleString([], { hour: 'numeric', minute: '2-digit', month: 'short', day: 'numeric' });
+        }
+
+        function joinPool() {
+            if (!requireProfile()) return;
+            state.count = 1;
+            state.expireAt = new Date(createWaveDate(state.wave).getTime() + 2.5 * 60 * 60 * 1000);
+            roomStage.classList.remove('hidden');
+            chatPanel.classList.add('hidden');
+            updateRoom();
+            showToast('Room_A created • Waiting 1/4');
+        }
+
+        function updateRoom() {
+            $('#room-title').textContent = `Room_${state.roomLetter} ${state.count === 4 ? 'locked' : 'waiting'}`;
+            $('#pool-status').textContent = state.count === 4 ? 'active' : 'waiting';
+            $('#pool-count').textContent = `${state.count}/4`;
+            $('#expire-at').textContent = formatTime(state.expireAt);
+            $('#progress-blocks').innerHTML = Array.from({ length: 4 }, (_, index) => `
+                <div class="progress-block ${index < state.count ? 'filled' : ''}">${index < state.count ? '✓' : index + 1}</div>
+            `).join('');
+
+            if (state.count === 4) {
+                activateRoom();
+            }
+        }
+
+        function activateRoom() {
+            $('#room-copy').textContent = 'Room_A hit 4/4 and is now locked. Push notifications fired to all four members.';
+            chatPanel.classList.remove('hidden');
+            $('#member-chips').innerHTML = demoMembers.map(member => `<span class="member-chip">${member.name}<br>${member.meta}</span>`).join('');
+            $('#quick-texts').innerHTML = quickTexts.map(text => `<button class="quick-chip" type="button">${text}</button>`).join('');
+            $('#messages').innerHTML = '';
+            addMessage('System', `Matched for ${state.destination.name} • ${state.wave.label}`, false);
+            addMessage('Nisha', "I'm at the Main Gate", false);
+            startCountdown();
+            showToast('4/4 locked • Burn room active');
+        }
+
+        function startCountdown() {
+            clearInterval(state.timer);
+            const tick = () => {
+                const waveStart = createWaveDate(state.wave).getTime();
+                const now = Date.now();
+                const expiry = waveStart + 2.5 * 60 * 60 * 1000;
+                const remaining = Math.max(0, expiry - now);
+                const early = Math.max(0, waveStart - now);
+                const totalForDisplay = remaining;
+                const hours = Math.floor(totalForDisplay / 3600000).toString().padStart(2, '0');
+                const minutes = Math.floor((totalForDisplay % 3600000) / 60000).toString().padStart(2, '0');
+                const seconds = Math.floor((totalForDisplay % 60000) / 1000).toString().padStart(2, '0');
+                $('#countdown').textContent = `${hours}:${minutes}:${seconds}`;
+                $('#countdown-note').textContent = early > 0
+                    ? `Includes ${Math.ceil(early / 60000)} min early window before strict 2.5h burn`
+                    : 'Strict 2.5-hour burn is running';
+                if (remaining === 0) expireRoom();
+            };
+            tick();
+            state.timer = setInterval(tick, 1000);
+        }
+
+        function addMessage(sender, text, mine = true) {
+            const message = document.createElement('div');
+            message.className = `message ${mine ? 'me' : ''}`;
+            message.innerHTML = `<strong>${sender}</strong><br>${text}`;
+            $('#messages').appendChild(message);
+            $('#messages').scrollTop = $('#messages').scrollHeight;
+        }
+
+        function expireRoom() {
+            clearInterval(state.timer);
+            chatPanel.classList.add('hidden');
+            roomStage.classList.add('hidden');
+            state.count = 0;
+            state.roomLetter = String.fromCharCode(state.roomLetter.charCodeAt(0) + 1);
+            showToast('Ride Expired • Room purged');
+        }
+
+        $('#send-otp').addEventListener('click', () => {
+            const email = $('#email').value.trim();
+            if (!/@[a-z0-9.-]+\.edu\.in$/i.test(email)) {
+                showToast('Use a .edu.in campus email');
+                return;
+            }
+            state.otp = Math.floor(100000 + Math.random() * 900000).toString();
+            $('#otp-preview').textContent = state.otp;
+            showToast('6-digit OTP sent');
+        });
+
+        $('#profile-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            if ($('#otp').value.trim() !== state.otp || !state.otp) {
+                showToast('OTP mismatch');
+                return;
+            }
+            state.verified = true;
+            $('#verified-pill').textContent = 'Verified student';
+            $('#verified-pill').classList.add('verified');
+            showToast('Profile complete');
+        });
+
+        $('#vibe-tags').addEventListener('click', (event) => {
+            if (event.target.classList.contains('vibe-chip')) event.target.classList.toggle('active');
+        });
+
+        destinationGrid.addEventListener('click', (event) => {
+            const card = event.target.closest('.destination-card');
+            if (!card || !requireProfile()) return;
+            document.querySelectorAll('.destination-card').forEach(item => item.classList.remove('selected'));
+            card.classList.add('selected');
+            state.destination = destinations[Number(card.dataset.index)];
+            wavePanel.classList.remove('hidden');
+        });
+
+        waveGrid.addEventListener('click', (event) => {
+            const card = event.target.closest('.wave-card');
+            if (!card || !requireProfile()) return;
+            document.querySelectorAll('.wave-card').forEach(item => item.classList.remove('selected'));
+            card.classList.add('selected');
+            state.wave = waves[Number(card.dataset.index)];
+            joinPool();
+        });
+
+        $('#simulate-join').addEventListener('click', () => {
+            if (state.count < 4) {
+                state.count += 1;
+                updateRoom();
+            } else {
+                showToast('Room locked; next student starts Room_B');
+            }
+        });
+
+        $('#quick-texts').addEventListener('click', (event) => {
+            if (event.target.classList.contains('quick-chip')) addMessage('You', event.target.textContent);
+        });
+
+        $('#chat-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const input = $('#chat-input');
+            if (!input.value.trim()) return;
+            addMessage('You', input.value.trim());
+            input.value = '';
+        });
+
+        $('#expire-now').addEventListener('click', expireRoom);
+
+        buildDestinations();
+        buildWaves();
+    </script>
+</body>
+
+</html>
